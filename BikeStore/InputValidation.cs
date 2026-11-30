@@ -1,10 +1,12 @@
 
+
 using System.Windows.Forms;
 
 namespace BikeStore
 {
     internal static class InputValidation
     {
+        // Check whether a required field is empty.
         public static bool IsRequired(TextBox textBox, string fieldName)
         {
             if (string.IsNullOrWhiteSpace(textBox.Text))
@@ -22,6 +24,7 @@ namespace BikeStore
             return true;
         }
 
+        // Check whether the text meets a minimum length.
         public static bool HasMinLength(
             TextBox textBox, string fieldName, int minLength)
         {
@@ -41,23 +44,33 @@ namespace BikeStore
             return true;
         }
 
+        // Clear input fields on a form or inside a GroupBox.
         public static void ClearInputs(Control parent)
         {
             foreach (Control control in parent.Controls)
             {
                 if (control is TextBoxBase textBox)
+                {
                     textBox.Clear();
+                }
                 else if (control is ComboBox comboBox)
+                {
                     comboBox.SelectedIndex = -1;
+                }
                 else if (control is CheckBox checkBox)
+                {
                     checkBox.Checked = false;
+                }
                 else if (control is RadioButton radioButton)
+                {
                     radioButton.Checked = false;
+                }
 
                 if (control.HasChildren)
+                {
                     ClearInputs(control);
+                }
             }
         }
     }
 }
-
