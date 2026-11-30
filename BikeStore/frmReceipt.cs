@@ -12,7 +12,17 @@ namespace BikeStore
     public partial class frmReceipt : Form
     {
         private BindingList<CartItem> _receiptItems = new();
-        public frmReceipt(BindingList<CartItem> receiptItems, string customerName, int customerID, string companyName, decimal subtotal, decimal tax, decimal total)
+        
+public frmReceipt(
+    BindingList<CartItem> receiptItems,
+    string customerName,
+    int customerID,
+    string companyName,
+    decimal subtotal,
+    decimal tax,
+    decimal total,
+    int orderID)
+
         {
             InitializeComponent();
 
@@ -21,7 +31,7 @@ namespace BikeStore
             receiptItemList.DataSource = _receiptItems;
             customerTextBox.Text = customerName;
             companyTextBox.Text = companyName;
-            ordernumTextBox.Text = "Not saved";
+            ordernumTextBox.Text = orderID.ToString();
             sbtotalTextBox.Text = subtotal.ToString("C");
             taxTextBox.Text = tax.ToString("C");
             totalTextBox.Text = total.ToString("C");
