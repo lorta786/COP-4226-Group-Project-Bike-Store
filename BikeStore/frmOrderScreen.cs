@@ -341,32 +341,99 @@ private void clearButton_Click(object sender, EventArgs e)
             Application.Exit();
         }
 
-        private void newordButton_Click(object sender, EventArgs e)
-        {
-            if (_cartItems.Count == 0 || string.IsNullOrWhiteSpace(frstnameTextBox.Text) || string.IsNullOrWhiteSpace(lstnameTextBox2.Text))
-            {
-                MessageBox.Show("The cart is empty or customer information is missing. Please add items to the cart and fill in all customer details before proceeding to checkout.", "Empty Cart or Missing Information", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                return;
-            }
 
-            if (!int.TryParse(cidTextBox.Text.Trim(), out int customerID))
-            {
-                MessageBox.Show("Invalid Customer ID. Please ensure the customer information is correct.", "Customer ID Error", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                return;
-            }
+private void newordButton_Click(object sender, EventArgs e)
+{
+    if (_cartItems.Count == 0)
+    {
+        MessageBox.Show(
+            "Please add at least one product to the cart.",
+            "Empty Cart",
+            MessageBoxButtons.OK,
+            MessageBoxIcon.Warning);
+        return;
+    }
 
-            string customerName = $"{frstnameTextBox.Text} {lstnameTextBox2.Text}".Trim();
-            string companyName = companyTextBox.Text.Trim();
+    if (resultComboBox.SelectedItem is not string selectedCustomer ||
+        !_customerData.TryGetValue(selectedCustomer, out var customer))
+    {
+        MessageBox.Show(
+            "Please search for and select a customer.",
+            "Customer Required",
+            MessageBoxButtons.OK,
+            MessageBoxIcon.Warning);
+        return;
+    }
 
-            decimal subtotal = _cartItems.Sum(item => item.ListPrice);
-            decimal tax = subtotal * 0.07m;
-            decimal total = subtotal + tax;
+    int customerID = customer.CustomerID;
+    string customerName =
+        $"{customer.FirstName} {customer.LastName}".Trim();
+    string companyName = customer.CompanyName;
 
-            frmReceipt receiptForm = new(_cartItems, customerName, customerID, companyName, subtotal, tax, total);
+    decimal subtotal = _cartItems.Sum(item => item.ListPrice);
+    decimal tax = Math.Round(
+        subtotal * 0.07m,
+        2,
+        MidpointRounding.AwayFromZero);
+    decimal total = subtotal + tax;
 
-            receiptForm.ShowDialog();
-            this.Close();
-        }
+    DialogResult confirm = MessageBox.Show(
+        $"Customer: {customerName}\n" +
+        $"Subtotal: {subtotal:C}\n" +
+        $"Tax: {tax:C}\n" +
+        $"Total: {total:C}\n\n" +
+        "Do you want to save this order?",
+        "Confirm Order",
+        MessageBoxButtons.YesNo,
+        MessageBoxIcon.Question);
+
+    if (confirm != DialogResult.Yes)
+    {
+        return;
+    }
+
+    try
+    {
+        int orderID = OrderDA.SaveOrder(customerID, _cartItems);
+
+        MessageBox.Show(
+            $"Order #{orderID} saved successfully.",
+            "Order Saved",
+            MessageBoxButtons.OK,
+            MessageBoxIcon.Information);
+
+        using frmReceipt receiptForm = new(
+            _cartItems,
+            customerName,
+            customerID,
+            companyName,
+            subtotal,
+            tax,
+            total,
+            orderID);
+
+        receiptForm.ShowDialog(this);
+
+        _cartItems.Clear();
+        sbtotalTextBox.Text = "$0.00";
+        taxTextBox.Text = "$0.00";
+        totalTextBox.Text = "$0.00";
+        itemlist.ClearSelection();
+        qtyTextBox.Clear();
+        priceTextBox.Clear();
+        productTextBox.Clear();
+        resultComboBox2.SelectedIndex = -1;
+    }
+    catch (Exception ex)
+    {
+        MessageBox.Show(
+            "Could not save the order: " + ex.Message,
+            "Database Error",
+            MessageBoxButtons.OK,
+            MessageBoxIcon.Error);
+    }
+}
+
     }
     public sealed class CartItem
     {
