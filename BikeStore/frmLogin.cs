@@ -1,5 +1,3 @@
-using Microsoft.Data.SqlClient;
-
 namespace BikeStore
 {
     public partial class frmLogin : Form
@@ -32,29 +30,29 @@ namespace BikeStore
             createAccount.ShowDialog();
         }
 
-        private void btnLogIn_Click(object sender, EventArgs e)
-        {
-            Hide();
-            using frmBikeStore mainForm = new();
-            mainForm.ShowDialog();
-            Close();
-        }
+       
+private void btnLogIn_Click(object sender, EventArgs e)
+{
+    if (!InputValidation.IsRequired(txtUserName, "Username"))
+    {
+        return;
+    }
+
+    if (!InputValidation.IsRequired(txtPassword, "Password"))
+    {
+        return;
+    }
+
+    Hide();
+    using frmBikeStore mainForm = new();
+    mainForm.ShowDialog();
+    Close();
+}
+
 
         private void LogIn_Load(object sender, EventArgs e)
         {
-            // TEMPORARY connection test
-            try
-            {
-                using SqlConnection connection = BaseDA.GetConnection();
-                connection.Open();
-                using SqlCommand command = new("SELECT COUNT(*) FROM SalesLT.Customer", connection);
-                int count = (int)command.ExecuteScalar();
-                MessageBox.Show($"Connected! {count} customers found.", "Connection Test");
-            }
-            catch (SqlException ex)
-            {
-                MessageBox.Show(ex.Message, "Connection Failed");
-            }
+
         }
     }
 }
