@@ -1,11 +1,8 @@
-
--- Bike Store Phase 3
--- Stored procedures for saving orders
-
 CREATE OR ALTER PROCEDURE dbo.uspBikeStoreCreateOrder
     @CustomerID INT,
     @SubTotal MONEY,
-    @TaxAmt MONEY
+    @TaxAmt MONEY,
+    @ShipMethod NVARCHAR(50) = N'Standard'
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -25,6 +22,7 @@ BEGIN
         CustomerID,
         OrderDate,
         DueDate,
+        ShipDate,
         Status,
         OnlineOrderFlag,
         ShipMethod,
@@ -36,10 +34,11 @@ BEGIN
     (
         @CustomerID,
         GETDATE(),
+        DATEADD(DAY, 14, GETDATE()),
         DATEADD(DAY, 7, GETDATE()),
         1,
         0,
-        N'Standard',
+        @ShipMethod,
         @SubTotal,
         @TaxAmt,
         0
@@ -95,4 +94,3 @@ BEGIN
     );
 END;
 GO
-

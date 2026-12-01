@@ -1,4 +1,3 @@
-
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -11,8 +10,14 @@ namespace BikeStore
     {
         public static int SaveOrder(
             int customerID,
-            IEnumerable<CartItem> cartItems)
+            IEnumerable<CartItem> cartItems,
+            string shipMethod = "Standard")
         {
+            if (customerID <= 0)
+                throw new ArgumentOutOfRangeException(
+                    nameof(customerID),
+                    "A valid customer must be selected.");
+
             if (cartItems == null)
                 throw new ArgumentNullException(nameof(cartItems));
 
@@ -31,6 +36,15 @@ namespace BikeStore
                 throw new InvalidOperationException(
                     "The cart contains invalid products or quantities.");
             }
+
+            string normalizedShipMethod = string.IsNullOrWhiteSpace(shipMethod)
+                ? "Standard"
+                : shipMethod.Trim();
+
+            if (normalizedShipMethod.Length > 50)
+                throw new ArgumentException(
+                    "Ship method cannot exceed 50 characters.",
+                    nameof(shipMethod));
 
             decimal subtotal = items.Sum(item => item.ListPrice);
             decimal tax = Math.Round(
@@ -63,8 +77,13 @@ namespace BikeStore
                     command.Parameters.Add(
                         "@TaxAmt", SqlDbType.Money).Value = tax;
 
-                    object result = command.ExecuteScalar()
-                        ?? throw new InvalidOperationException(
+                    command.Parameters.Add(
+                        "@ShipMethod", SqlDbType.NVarChar, 50).Value = normalizedShipMethod;
+
+                    object result = command.ExecuteScalar();
+
+                    if (result == null || result == DBNull.Value)
+                        throw new InvalidOperationException(
                             "The database did not return an order ID.");
 
                     orderID = Convert.ToInt32(result);
@@ -84,11 +103,11 @@ namespace BikeStore
 
                     command.Parameters.Add(
                         "@ProductNumber", SqlDbType.NVarChar, 25)
-                        .Value = item.ProductNumber;
+                        .Value = item.ProductNumber.Trim();
 
                     command.Parameters.Add(
                         "@OrderQty", SqlDbType.SmallInt)
-                        .Value = item.Quantity;
+                        .Value = (short)item.Quantity;
 
                     command.Parameters.Add(
                         "@UnitPrice", SqlDbType.Money)
@@ -108,4 +127,3 @@ namespace BikeStore
         }
     }
 }
-

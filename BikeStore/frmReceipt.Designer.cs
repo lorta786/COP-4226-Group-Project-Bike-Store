@@ -50,6 +50,7 @@
             shipdateTextBox = new TextBox();
             shipmethodLabel = new Label();
             shipmethodTextBox = new TextBox();
+            printBtn = new Button();
             ((System.ComponentModel.ISupportInitialize)receiptItemList).BeginInit();
             SuspendLayout();
             // 
@@ -301,11 +302,22 @@
             shipmethodTextBox.Size = new Size(231, 38);
             shipmethodTextBox.TabIndex = 53;
             // 
+            // printBtn
+            // 
+            printBtn.Font = new Font("Segoe UI", 9.857143F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            printBtn.Location = new Point(597, 689);
+            printBtn.Name = "printBtn";
+            printBtn.Size = new Size(165, 40);
+            printBtn.TabIndex = 54;
+            printBtn.Text = "Print";
+            printBtn.UseVisualStyleBackColor = true;
+            // 
             // frmReceipt
             // 
             AutoScaleDimensions = new SizeF(12F, 30F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(960, 756);
+            Controls.Add(printBtn);
             Controls.Add(shipmethodTextBox);
             Controls.Add(shipmethodLabel);
             Controls.Add(shipdateTextBox);
@@ -361,5 +373,6 @@
         private TextBox shipmethodTextBox;
 
         private TextBox taxTextBox;
+        private Button printBtn;
     }
 }

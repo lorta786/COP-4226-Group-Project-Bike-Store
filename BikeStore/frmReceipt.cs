@@ -6,23 +6,23 @@ using System.Drawing;
 using System.Text;
 using System.Windows.Forms;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement.Header;
+using Microsoft.Data.SqlClient;
 
 namespace BikeStore
 {
     public partial class frmReceipt : Form
     {
         private BindingList<CartItem> _receiptItems = new();
-        
-public frmReceipt(
-    BindingList<CartItem> receiptItems,
-    string customerName,
-    int customerID,
-    string companyName,
-    decimal subtotal,
-    decimal tax,
-    decimal total,
-    int orderID)
 
+        public frmReceipt(
+            BindingList<CartItem> receiptItems,
+            string customerName,
+            int customerID,
+            string companyName,
+            decimal subtotal,
+            decimal tax,
+            decimal total,
+            int orderID)
         {
             InitializeComponent();
 
@@ -38,12 +38,41 @@ public frmReceipt(
 
             InitializeReceiptGrid();
 
-           
-ordateTextBox.Text = DateTime.Today.ToString("MM/dd/yyyy");
-shipdateTextBox.Clear();
-shipmethodTextBox.Clear();
+            ordateTextBox.Text = DateTime.Today.ToString("MM/dd/yyyy");
 
-            
+            var (shipDate, shipMethod) = GetOrderShippingInfo(orderID);
+            shipdateTextBox.Text = shipDate.HasValue
+                ? shipDate.Value.ToString("MM/dd/yyyy")
+                : string.Empty;
+            shipmethodTextBox.Text = string.IsNullOrWhiteSpace(shipMethod)
+                ? string.Empty
+                : shipMethod;
+        }
+
+        private static (DateTime? ShipDate, string? ShipMethod) GetOrderShippingInfo(int salesOrderID)
+        {
+            using var connection = BaseDA.GetConnection();
+            connection.Open();
+
+            using var command = new SqlCommand(
+                "SELECT ShipDate, ShipMethod FROM SalesLT.SalesOrderHeader WHERE SalesOrderID = @SalesOrderID",
+                connection);
+
+            command.Parameters.Add("@SalesOrderID", SqlDbType.Int).Value = salesOrderID;
+
+            using var reader = command.ExecuteReader();
+            if (!reader.Read())
+                return (null, null);
+
+            DateTime? shipDate = reader["ShipDate"] == DBNull.Value
+                ? null
+                : Convert.ToDateTime(reader["ShipDate"]);
+
+            string? shipMethod = reader["ShipMethod"] == DBNull.Value
+                ? null
+                : reader["ShipMethod"]?.ToString();
+
+            return (shipDate, shipMethod);
         }
 
         private void InitializeReceiptGrid()

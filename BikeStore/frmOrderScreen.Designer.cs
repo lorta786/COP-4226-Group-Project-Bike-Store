@@ -70,6 +70,8 @@
             mainMenuToolStripMenuItem = new ToolStripMenuItem();
             orderToolStripMenuItem = new ToolStripMenuItem();
             salesReportToolStripMenuItem = new ToolStripMenuItem();
+            shipMethodComboBox = new ComboBox();
+            shipMethodLbl = new Label();
             pnlOrderScreen.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)itemlist).BeginInit();
             menuStrip1.SuspendLayout();
@@ -77,6 +79,8 @@
             // 
             // pnlOrderScreen
             // 
+            pnlOrderScreen.Controls.Add(shipMethodLbl);
+            pnlOrderScreen.Controls.Add(shipMethodComboBox);
             pnlOrderScreen.Controls.Add(totalTextBox);
             pnlOrderScreen.Controls.Add(taxTextBox);
             pnlOrderScreen.Controls.Add(sbtotalTextBox);
@@ -552,6 +556,25 @@
             salesReportToolStripMenuItem.Size = new Size(145, 34);
             salesReportToolStripMenuItem.Text = "Sales Report";
             // 
+            // shipMethodComboBox
+            // 
+            shipMethodComboBox.DropDownStyle = ComboBoxStyle.DropDownList;
+            shipMethodComboBox.FormattingEnabled = true;
+            shipMethodComboBox.Location = new Point(195, 623);
+            shipMethodComboBox.Name = "shipMethodComboBox";
+            shipMethodComboBox.Size = new Size(356, 38);
+            shipMethodComboBox.TabIndex = 40;
+            // 
+            // shipMethodLbl
+            // 
+            shipMethodLbl.AutoSize = true;
+            shipMethodLbl.Font = new Font("Segoe UI", 9.857143F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            shipMethodLbl.Location = new Point(12, 623);
+            shipMethodLbl.Name = "shipMethodLbl";
+            shipMethodLbl.Size = new Size(158, 32);
+            shipMethodLbl.TabIndex = 41;
+            shipMethodLbl.Text = "Ship Method:";
+            // 
             // frmOrderScreen
             // 
             AutoScaleDimensions = new SizeF(12F, 30F);
@@ -613,5 +636,7 @@
         private TextBox totalTextBox;
         
         private TextBox productTextBox;
+        private Label shipMethodLbl;
+        private ComboBox shipMethodComboBox;
     }
 }
