@@ -311,6 +311,7 @@
             printBtn.TabIndex = 54;
             printBtn.Text = "Print";
             printBtn.UseVisualStyleBackColor = true;
+            printBtn.Click += printBtn_Click;
             // 
             // frmReceipt
             // 
@@ -357,7 +358,6 @@
         private DataGridView receiptItemList;
         private Label sbtotalLabel;
         private TextBox sbtotalTextBox;
-        private TextBox textBox1;
         private TextBox totalTextBox;
         private Label taxLabel;
         private Label totalLabel;

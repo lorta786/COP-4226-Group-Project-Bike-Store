@@ -68,7 +68,6 @@
             panel1.Name = "panel1";
             panel1.Size = new Size(960, 756);
             panel1.TabIndex = 0;
-            panel1.Paint += panel1_Paint;
             // 
             // dateTimePicker2
             // 
@@ -76,7 +75,7 @@
             dateTimePicker2.Name = "dateTimePicker2";
             dateTimePicker2.Size = new Size(638, 35);
             dateTimePicker2.TabIndex = 58;
-            dateTimePicker2.Value = new DateTime(2004, 6, 14, 0, 0, 0, 0);
+            dateTimePicker2.Value = new DateTime(2026, 11, 30, 0, 0, 0, 0);
             // 
             // dateTimePicker1
             // 
@@ -84,7 +83,7 @@
             dateTimePicker1.Name = "dateTimePicker1";
             dateTimePicker1.Size = new Size(638, 35);
             dateTimePicker1.TabIndex = 57;
-            dateTimePicker1.Value = new DateTime(2004, 6, 1, 0, 0, 0, 0);
+            dateTimePicker1.Value = new DateTime(2026, 11, 30, 0, 0, 0, 0);
             // 
             // exitButton
             // 
@@ -95,6 +94,7 @@
             exitButton.TabIndex = 56;
             exitButton.Text = "Exit";
             exitButton.UseVisualStyleBackColor = true;
+            exitButton.Click += exitButton_Click;
             // 
             // generatereportButton
             // 

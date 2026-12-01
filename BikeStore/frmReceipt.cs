@@ -145,5 +145,68 @@ namespace BikeStore
         {
             this.Close();
         }
+
+        private void printBtn_Click(object sender, EventArgs e)
+        {
+            using SaveFileDialog saveFileDialog = new SaveFileDialog
+            {
+                Filter = "CSV Files (*.csv)|*.csv|All Files (*.*)|*.*",
+                DefaultExt = "csv",
+                AddExtension = true,
+                Title = "Save Receipt As",
+                FileName = $"Receipt_{ordernumTextBox.Text.Trim()}.csv"
+            };
+
+            if (saveFileDialog.ShowDialog() == DialogResult.OK)
+            {
+                string filePath = saveFileDialog.FileName;
+                try
+                {
+                    StringBuilder csvContent = new StringBuilder();
+                    csvContent.AppendLine("Field,Value");
+                    csvContent.AppendLine($"Order #,{EscapeCsvField(ordernumTextBox.Text)}");
+                    csvContent.AppendLine($"Customer Name,{EscapeCsvField(customerTextBox.Text)}");
+                    csvContent.AppendLine($"Company Name,{EscapeCsvField(companyTextBox.Text)}");
+                    csvContent.AppendLine($"Order Date,{EscapeCsvField(ordateTextBox.Text)}");
+                    csvContent.AppendLine($"Ship Date,{EscapeCsvField(shipdateTextBox.Text)}");
+                    csvContent.AppendLine($"Ship Method,{EscapeCsvField(shipmethodTextBox.Text)}");
+                    csvContent.AppendLine();
+
+                    csvContent.AppendLine("Product #,Name,Qty,Unit Price,List Price");
+                    foreach (var item in _receiptItems)
+                    {
+                        csvContent.AppendLine(
+                            $"{EscapeCsvField(item.ProductNumber)}," +
+                            $"{EscapeCsvField(item.ProductName)}," +
+                            $"{item.Quantity}," +
+                            $"{EscapeCsvField(item.UnitPrice.ToString("C2"))}," +
+                            $"{EscapeCsvField(item.ListPrice.ToString("C2"))}");
+                    }
+                    csvContent.AppendLine();
+
+                    csvContent.AppendLine($"Subtotal,{EscapeCsvField(sbtotalTextBox.Text)}");
+                    csvContent.AppendLine($"Tax,{EscapeCsvField(taxTextBox.Text)}");
+                    csvContent.AppendLine($"Total,{EscapeCsvField(totalTextBox.Text)}");
+
+                    File.WriteAllText(filePath, csvContent.ToString(), new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
+
+                    MessageBox.Show($"Receipt saved successfully to {filePath}", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"Error saving receipt: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
+        }
+
+        private static string EscapeCsvField(string field)
+        {
+            if (field.Contains(",") || field.Contains("\"") || field.Contains("\n"))
+            {
+                field = field.Replace("\"", "\"\"");
+                return $"\"{field}\"";
+            }
+            return field;
+        }
     }
 }
