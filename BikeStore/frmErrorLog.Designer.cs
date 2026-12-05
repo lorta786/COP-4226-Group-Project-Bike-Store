@@ -144,6 +144,7 @@
             btnSearch.TabIndex = 10;
             btnSearch.Text = "Search";
             btnSearch.UseVisualStyleBackColor = true;
+            btnSearch.Click += btnSearch_Click;
             // 
             // btnClear
             // 
@@ -153,6 +154,7 @@
             btnClear.TabIndex = 11;
             btnClear.Text = "Clear";
             btnClear.UseVisualStyleBackColor = true;
+            btnClear.Click += btnClear_Click;
             // 
             // label7
             // 
@@ -171,7 +173,7 @@
             grpErrorDetails.Size = new Size(541, 230);
             grpErrorDetails.TabIndex = 13;
             grpErrorDetails.TabStop = false;
-            grpErrorDetails.Text = "ko";
+            grpErrorDetails.Enter += grpErrorDetails_Enter;
             // 
             // dgvErrorLogs
             // 
