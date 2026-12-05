@@ -26,16 +26,16 @@ namespace BikeStore
                     .Value = error.ErrorMessage ?? "";
 
                 command.Parameters.Add("@ErrorProcedure", SqlDbType.NVarChar, 126)
-                    .Value = (object)error.ErrorProcedure ?? DBNull.Value;
+                    .Value = (object?)error.ErrorProcedure ?? DBNull.Value;
 
                 command.Parameters.Add("@ErrorSeverity", SqlDbType.Int)
-                    .Value = (object)error.ErrorSeverity ?? DBNull.Value;
+                    .Value = (object?)error.ErrorSeverity ?? DBNull.Value;
 
                 command.Parameters.Add("@ErrorState", SqlDbType.Int)
-                    .Value = (object)error.ErrorState ?? DBNull.Value;
+                   .Value = (object?)error.ErrorState ?? DBNull.Value;
 
                 command.Parameters.Add("@ErrorLine", SqlDbType.Int)
-                    .Value = (object)error.ErrorLine ?? DBNull.Value;
+                    .Value = (object?)error.ErrorLine ?? DBNull.Value;
 
                 connection.Open();
 
