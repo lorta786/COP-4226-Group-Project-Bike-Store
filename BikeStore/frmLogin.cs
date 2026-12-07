@@ -52,7 +52,7 @@ private void btnLogIn_Click(object sender, EventArgs e)
 
         private void LogIn_Load(object sender, EventArgs e)
         {
-
+            
         }
     }
 }
