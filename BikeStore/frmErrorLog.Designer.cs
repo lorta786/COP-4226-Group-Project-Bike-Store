@@ -173,7 +173,6 @@
             grpErrorDetails.Size = new Size(541, 230);
             grpErrorDetails.TabIndex = 13;
             grpErrorDetails.TabStop = false;
-            grpErrorDetails.Enter += grpErrorDetails_Enter;
             // 
             // dgvErrorLogs
             // 

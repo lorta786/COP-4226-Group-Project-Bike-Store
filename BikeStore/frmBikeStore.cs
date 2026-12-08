@@ -19,7 +19,6 @@ public frmBikeStore()
     menuStrip1.Items.Add(
         "Customers", null,
         (sender, e) => OpenFormHelper(new frmCustomerMaint()));
-
     menuStrip1.Items.Add(
         "Products", null,
         (sender, e) => OpenFormHelper(new frmProductMaint()));

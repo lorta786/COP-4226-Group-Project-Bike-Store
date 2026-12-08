@@ -1,16 +1,39 @@
+
+using System;
+using System.Windows.Forms;
+
 namespace BikeStore
 {
     internal static class Program
     {
-        /// <summary>
-        ///  The main entry point for the application.
-        /// </summary>
         [STAThread]
         static void Main()
         {
-            // To customize application configuration such as set high DPI settings or default font,
-            // see https://aka.ms/applicationconfiguration.
             ApplicationConfiguration.Initialize();
+
+            // Handle Windows Forms UI thread exceptions
+            Application.ThreadException += (sender, e) =>
+            {
+                ErrorLogService.LogError(e.Exception);
+
+                MessageBox.Show(
+                    "An unexpected error occurred:\n" +
+                    e.Exception.Message,
+                    "Application Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            };
+
+            // Handle non-UI thread exceptions
+            AppDomain.CurrentDomain.UnhandledException +=
+                (sender, e) =>
+                {
+                    if (e.ExceptionObject is Exception ex)
+                    {
+                        ErrorLogService.LogError(ex);
+                    }
+                };
+
             Application.Run(new frmLogin());
         }
     }

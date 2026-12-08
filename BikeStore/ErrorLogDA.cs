@@ -7,9 +7,12 @@ namespace BikeStore
 {
     internal class ErrorLogDA
     {
-        // Save an error to the database
+        // Insert error log into database
         public int InsertErrorLog(ErrorLog error)
         {
+            if (error == null)
+                throw new ArgumentNullException(nameof(error));
+
             using (SqlConnection connection = BaseDA.GetConnection())
             using (SqlCommand command = new SqlCommand(
                 "dbo.uspErrorLogInsert", connection))
@@ -17,7 +20,8 @@ namespace BikeStore
                 command.CommandType = CommandType.StoredProcedure;
 
                 command.Parameters.Add("@UserName", SqlDbType.NVarChar, 128)
-                    .Value = error.UserName ?? "Unknown";
+                    .Value = string.IsNullOrWhiteSpace(error.UserName)
+                    ? "Unknown" : error.UserName;
 
                 command.Parameters.Add("@ErrorNumber", SqlDbType.Int)
                     .Value = error.ErrorNumber;
@@ -39,32 +43,43 @@ namespace BikeStore
 
                 connection.Open();
 
-                return Convert.ToInt32(command.ExecuteScalar());
+                object? result = command.ExecuteScalar();
+
+                if (result == null || result == DBNull.Value)
+                    throw new InvalidOperationException(
+                        "The stored procedure did not return an ErrorLogID.");
+
+                return Convert.ToInt32(result);
             }
         }
 
-        // Search errors by date and time
+        // Search error logs by date and time
+
         public DataTable GetErrorLogs(
             DateTime startDate,
             DateTime endDate)
         {
+            if (startDate > endDate)
+                throw new ArgumentException(
+                    "Start date cannot be later than end date.");
+
             DataTable table = new DataTable();
 
             using (SqlConnection connection = BaseDA.GetConnection())
             using (SqlCommand command = new SqlCommand(
                 @"SELECT ErrorLogID, ErrorTime, UserName,
-                         ErrorNumber, ErrorMessage, ErrorProcedure,
-                         ErrorSeverity, ErrorState, ErrorLine
-                  FROM dbo.ErrorLog
-                  WHERE ErrorTime >= @StartDate
-                    AND ErrorTime <= @EndDate
-                  ORDER BY ErrorTime DESC", connection))
+                 ErrorNumber, ErrorMessage, ErrorProcedure,
+                 ErrorSeverity, ErrorState, ErrorLine
+          FROM dbo.ErrorLog
+          WHERE ErrorTime >= @StartDate
+            AND ErrorTime < @EndDateExclusive
+          ORDER BY ErrorTime DESC", connection))
             {
-                command.Parameters.Add("@StartDate", SqlDbType.DateTime)
+                command.Parameters.Add("@StartDate", SqlDbType.DateTime2)
                     .Value = startDate;
 
-                command.Parameters.Add("@EndDate", SqlDbType.DateTime)
-                    .Value = endDate;
+                command.Parameters.Add("@EndDateExclusive", SqlDbType.DateTime2)
+                    .Value = endDate.AddMinutes(1);
 
                 using (SqlDataAdapter adapter =
                     new SqlDataAdapter(command))
@@ -75,5 +90,6 @@ namespace BikeStore
 
             return table;
         }
+
     }
 }
