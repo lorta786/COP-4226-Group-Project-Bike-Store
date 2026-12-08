@@ -1,12 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Text;
-using System.Windows.Forms;
-
-namespace BikeStore
+﻿namespace BikeStore
 {
     public partial class frmForgotPassword : Form
     {
@@ -15,37 +7,67 @@ namespace BikeStore
             InitializeComponent();
         }
 
-        
-private void btnEnter_Click(object sender, EventArgs e)
-{
-    // Check that the username is entered.
-    if (!InputValidation.IsRequired(txtUserName, "Username"))
-    {
-        return;
-    }
+        private void btnEnter_Click(object sender, EventArgs e)
+        {
+            // 1. Field checks (InputValidation)
+            if (!InputValidation.IsRequired(txtUserName, "Username"))
+                return;
+            if (!InputValidation.IsRequired(txtPassword, "New password"))
+                return;
+            if (!InputValidation.HasMinLength(txtPassword, "New password", 8))
+                return;
 
-    // Check that a new password is entered.
-    if (!InputValidation.IsRequired(txtPassword, "New password"))
-    {
-        return;
-    }
+            string userName = txtUserName.Text.Trim();
+            string newPassword = txtPassword.Text;
 
-    // Check the minimum password length.
-    if (!InputValidation.HasMinLength(txtPassword, "New password", 8))
-    {
-        return;
-    }
+            try
+            {
+                // 2. The account must exist
+                AppUser? user = UserDA.GetUserByName(userName);
+                if (user == null)
+                {
+                    MessageBox.Show("No account uses the username \"" + userName + "\".",
+                        "Account Not Found", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    txtUserName.Focus();
+                    txtUserName.SelectAll();
+                    return;
+                }
 
-    MessageBox.Show(
-        "Password reset fields passed validation.",
-        "Validation Complete");
-}
+                // 3. The new password must be different from the current one
+                if (user.CheckPassword(newPassword))
+                {
+                    MessageBox.Show("The new password must be different from your current password.",
+                        "Same Password", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    txtPassword.Clear();
+                    txtPassword.Focus();
+                    return;
+                }
 
+                // 4. Hash the new password (new salt too) and save it
+                user.SetPassword(newPassword);
+                if (UserDA.UpdatePassword(user))
+                {
+                    MessageBox.Show("Password changed. You can now log in with your new password.",
+                        "Password Changed", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    Close();
+                }
+                else
+                {
+                    MessageBox.Show("The password could not be changed. Please try again.",
+                        "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
+            catch (Exception ex)
+            {
+                ErrorLogService.LogError(ex, userName);
+                MessageBox.Show("The password could not be changed. Please try again.",
+                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
 
         private void btnExit_Click(object sender, EventArgs e)
         {
             Close();
         }
-
     }
 }
